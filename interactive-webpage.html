@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Web Page - DOM & Events Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.5s ease;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 50px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            animation: slideIn 0.6s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        p {
+            color: #666;
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 40px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #changeTextBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        #changeTextBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        #changeTextBtn:active {
+            transform: translateY(0);
+        }
+
+        #changeColorBtn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        #changeColorBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        #changeColorBtn:active {
+            transform: translateY(0);
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            margin-top: 20px;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.4);
+        }
+
+        .reset-btn:active {
+            transform: translateY(0);
+        }
+
+        .info {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+            font-size: 0.9em;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Interactive DOM Demo</h1>
+        
+        <p id="message">
+            Welcome! Click the buttons below to interact with this page. Watch as the JavaScript DOM methods dynamically manipulate this text and the page styles.
+        </p>
+
+        <div class="button-container">
+            <button id="changeTextBtn">Change Text</button>
+            <button id="changeColorBtn">Change Background</button>
+            <button id="resetBtn" class="reset-btn">Reset All</button>
+        </div>
+
+        <div class="info">
+            <p>💡 This page uses addEventListener() for event handling and DOM methods like getElementById() and querySelector().</p>
+        </div>
+    </div>
+
+    <script>
+        // Array of messages to cycle through
+        const messages = [
+            "🎉 You clicked the button! The text changed dynamically!",
+            "✨ DOM manipulation in action! This text is controlled by JavaScript.",
+            "🚀 JavaScript is awesome! Click the button again for another message.",
+            "💻 This demonstrates event handling with addEventListener().",
+            "🎯 Each click changes the message. Try clicking again!"
+        ];
+
+        // Array of background colors to cycle through
+        const colors = [
+            'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+            'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+            'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+            'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+            'linear-gradient(135deg, #30cfd0 0%, #330867 100%)'
+        ];
+
+        // Initial values
+        let messageIndex = 0;
+        let colorIndex = 0;
+
+        // Get DOM elements using different methods
+        const changeTextBtn = document.getElementById('changeTextBtn');
+        const changeColorBtn = document.querySelector('#changeColorBtn');
+        const resetBtn = document.querySelector('#resetBtn');
+        const messageElement = document.getElementById('message');
+        const body = document.querySelector('body');
+
+        // Event listener for changing text
+        changeTextBtn.addEventListener('click', function() {
+            messageIndex = (messageIndex + 1) % messages.length;
+            messageElement.textContent = messages[messageIndex];
+            messageElement.style.animation = 'none';
+            // Trigger reflow to restart animation
+            void messageElement.offsetWidth;
+            messageElement.style.animation = 'slideIn 0.5s ease';
+        });
+
+        // Event listener for changing background color
+        changeColorBtn.addEventListener('click', function() {
+            colorIndex = (colorIndex + 1) % colors.length;
+            body.style.background = colors[colorIndex];
+        });
+
+        // Event listener for resetting everything
+        resetBtn.addEventListener('click', function() {
+            messageIndex = 0;
+            colorIndex = 0;
+            messageElement.textContent = messages[0];
+            body.style.background = colors[0];
+            messageElement.style.animation = 'slideIn 0.5s ease';
+        });
+
+        // Alternative: Using onclick (demonstrating both methods)
+        // changeTextBtn.onclick = function() { ... };
+    </script>
+</body>
+</html>
